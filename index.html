@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All-in-One Video & Time Converter Tool</title>
+    <title>All-in-One Master Tool</title>
+    
+    <!-- Fonts for Tab 3 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+
     <style>
         /* =========================================
            GLOBAL & TABS CSS
@@ -11,15 +15,13 @@
         body { 
             font-family: Arial, sans-serif; 
             background: #f2f2f2; 
-            padding: 20px; 
             margin: 0;
+            /* overflow hidden removed from body so Tab 1 & 2 can scroll */
         }
 
-        /* Menu Tab Styles */
         .tab-menu {
             overflow: hidden;
             background-color: #333;
-            border-radius: 8px 8px 0 0;
         }
         .tab-menu button {
             background-color: inherit;
@@ -43,12 +45,10 @@
             display: none;
             background: white;
             padding: 20px;
-            border-radius: 0 0 8px 8px;
-            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
         }
 
-        /* Shared Button Styles */
-        button {
+        /* Shared Button Styles for Tab 1 & 2 */
+        .generic-btn {
             padding: 10px 15px;
             background-color: #007bff;
             color: white;
@@ -58,7 +58,7 @@
             font-weight: bold;
             margin-bottom: 10px;
         }
-        button:hover { background-color: #0056b3; }
+        .generic-btn:hover { background-color: #0056b3; }
 
         /* =========================================
            TAB 1 CSS (Video & Timestamp Player)
@@ -109,48 +109,146 @@
         
         .count { background: #e7f3ff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #b3d7ff;}
         h3 { margin-top: 0; }
+
+        /* =========================================
+           TAB 3 CSS (Pro Block Manager)
+           ========================================= */
+        .tab3-layout {
+            padding: 0 !important;
+            display: flex; 
+            height: calc(100vh - 51px); /* Viewport height minus tab menu */
+            overflow: hidden; 
+            width: 100vw;
+            font-family: 'Inter', sans-serif;
+            background: #f4f7f6;
+        }
+        .blocks-container { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; transition: all 0.3s ease; scroll-behavior: smooth; }
+        .resizer { width: 8px; cursor: col-resize; background: #ddd; transition: background 0.2s; z-index: 1001; flex-shrink: 0; }
+        .resizer:hover, .resizer.resizing { background: #007bff; }
+        .side-panel { width: 340px; min-width: 280px; max-width: 600px; padding: 25px; background: white; border-left: 1px solid #ddd; display: flex; flex-direction: column; gap: 12px; box-shadow: -5px 0 15px rgba(0,0,0,0.05); z-index: 100; overflow-y: auto; height: 100%; flex-shrink: 0; box-sizing: border-box; transition: transform 0.3s ease, margin-right 0.3s ease; }
+        .side-panel.hidden { margin-right: -340px; transform: translateX(340px); }
+        .panel-header { font-size: 18px; font-weight: 700; color: #222; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 5px; }
+        
+        .group-manager { background: #eef6ff; border: 2px solid #007bff; padding: 10px; border-radius: 8px; margin-top: 5px; }
+        .group-list { max-height: 120px; overflow-y: auto; margin-top: 8px; background: white; border-radius: 5px; border: 1px solid #ddd; }
+        .group-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 12px; }
+        .group-item:hover { background: #f0f7ff; }
+        .group-item.active-group { border-left: 5px solid #28a745; background: #e8f5e9 !important; }
+        .group-name { font-weight: bold; color: #333; }
+
+        .link-manager { background: #f8f9fa; border: 1px solid #ddd; padding: 10px; border-radius: 8px; margin-top: 10px; }
+        .link-list { max-height: 150px; overflow-y: auto; margin-top: 10px; font-size: 11px; border: 1px solid #eee; background: white; border-radius: 5px; }
+        .link-item { display: flex; justify-content: space-between; align-items: center; padding: 5px; border-bottom: 1px solid #f0f0f0; }
+        .link-item:last-child { border-bottom: none; }
+        .del-link { color: #dc3545; cursor: pointer; font-weight: bold; padding: 0 5px; }
+        
+        .selection-filter-box { background: #fff3cd; border: 2px solid #ffc107; padding: 12px; border-radius: 8px; margin-bottom: 5px; display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 13px; cursor: pointer; }
+        .search-container { position: relative; display: flex; flex-direction: column; gap: 8px; }
+        .search-row-wrapper { display: flex; gap: 8px; position: relative; }
+        .search-box { flex: 1; padding: 12px; border: 2px solid #007bff; border-radius: 8px; outline: none; font-size: 14px; box-sizing: border-box; }
+        .test-name-btn { background: #6f42c1; color: white; border: none; padding: 0 15px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; white-space: nowrap; }
+        .exclude-box, .row-hide-box, .row-show-box { width: 100%; padding: 10px; border: 2px solid #dc3545; border-radius: 8px; outline: none; font-size: 13px; box-sizing: border-box; margin-top: 5px; }
+        .row-hide-box { border-color: #ffc107; }
+        .row-show-box { border-color: #28a745; }
+        .suggestions-list { position: absolute; top: 50px; left: 0; width: calc(100% - 100px); background: white; border: 1px solid #ddd; border-radius: 8px; max-height: 200px; overflow-y: auto; z-index: 9999; box-shadow: 0 5px 15px rgba(0,0,0,0.2); display: none; }
+        .suggestion-item { padding: 10px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #eee; }
+        .suggestion-item:hover, .suggestion-item.active { background: #eef6ff; color: #007bff; font-weight: 600; }
+        .search-modes { background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px solid #eee; margin-top: 5px; display: none; }
+        .mode-item { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 8px; cursor: pointer; }
+        .list-filter-area { width: 100%; height: 80px; padding: 8px; font-family: 'Fira Code', monospace; font-size: 11px; border: 2px solid #6f42c1; border-radius: 8px; outline: none; box-sizing: border-box; resize: vertical; margin-top: 5px; }
+        
+        .task-block { background: white; border: 1px solid #e0e0e0; border-radius: 10px; padding: 15px; position: relative; transition: 0.2s; }
+        .task-block.completed { background: #f1f3f5; opacity: 0.7; border-left: 6px solid #28a745; }
+        .task-block.is-selected { border-left: 8px solid #ffc107; background: #fffdf2; }
+        .selection-badge { position: absolute; top: -8px; left: -8px; background: #ffc107; color: black; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); display: none; z-index: 5; }
+        .task-block.is-selected .selection-badge { display: block; }
+        
+        .hl-match { background: #fff2ac; border-radius: 2px; padding: 0 2px; color: black; font-weight: bold; display: inline; }
+        .list-hl-match { background: #ffb74d; border-radius: 3px; padding: 2px 5px; color: #222; font-weight: bold; border-left: 4px solid #f57c00; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: block; width: 100%; box-sizing: border-box; }
+        .hl-active { background: #ff9800 !important; color: white !important; font-weight: bold; box-shadow: 0 0 10px rgba(255,152,0,0.8); outline: 2px solid #ff5722; }
+        
+        .block-wrapper { display: flex; gap: 15px; font-family: 'Fira Code', monospace; font-size: 13px; margin-bottom: 50px; }
+        .task-block.minimized .block-wrapper { margin-bottom: 10px; }
+        .line-numbers { color: #adb5bd; text-align: right; user-select: none; border-right: 1px solid #eee; padding-right: 10px; min-width: 35px; }
+        .block-content { white-space: pre-wrap; color: #333; flex: 1; width: 100%; }
+        
+        .btn-group { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 6px; }
+        .tab3-layout .btn { padding: 6px 10px; border: none; border-radius: 5px; cursor: pointer; font-size: 10px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+        .btn-copy { background: #17a2b8; color: white; } 
+        .btn-up { background: #007bff; color: white; }
+        .btn-down { background: #6c757d; color: white; }
+        .btn-select { background: #ffc107; color: black; }
+        .btn-deselect { background: #dc3545; color: white; }
+        .btn-complete { background: #28a745; color: white; }
+        
+        .sync-container { background: #f0f7ff; border: 2px solid #007bff; border-radius: 10px; padding: 12px; text-align: center; }
+        .refresh-btn { background: #6f42c1; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 5px; display: none; }
+        .paste-btn { background: #17a2b8; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 5px; }
+        .match-info { font-size: 11px; color: #007bff; font-weight: bold; }
+        
+        .deselect-btn { background: #6c757d; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 10px; font-size: 13px; border: 2px solid #5a6268; }
+        
+        .line-row { display: flex; align-items: center; transition: 0.2s; border-radius: 4px; width: 100%; }
+        .line-row:hover { background: #eee; cursor: pointer; }
+        .line-row.active-focus { background: #eef6ff; box-shadow: inset 0 0 0 1px #007bff; }
+        .jump-icon { background: #007bff; color: white; border: none; border-radius: 4px; font-size: 10px; padding: 1px 4px; cursor: pointer; font-weight: bold; margin-left: 2px; display: inline-block; transform: translateY(-1px); }
+        .jump-icon:hover { background: #0056b3; transform: scale(1.2); }
+        .jump-flash { animation: flash 1.5s ease; }
+        @keyframes flash { 0% { background: #ffc107; } 100% { background: transparent; } }
+        @keyframes selectPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(40,167,69,0); }
+            50% { transform: scale(1.03); box-shadow: 0 0 25px rgba(40,167,69,0.8); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(40,167,69,0); }
+        }
+        @keyframes removeShake {
+            0% { transform: translateX(0); background:#fff5f5; }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); background:#ffe3e3; }
+            75% { transform: translateX(-4px); }
+            100% { transform: translateX(0); background:white; }
+        }
+        .task-block.select-effect { animation: selectPulse 0.45s ease; border-color: #28a745 !important; }
+        .task-block.remove-effect { animation: removeShake 0.45s ease; border-color: #dc3545 !important; }    
+        .nav-mode-box { background: #eef6ff; border: 2px dashed #007bff; padding: 10px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: bold; color: #0056b3; margin-top: 5px;}
     </style>
 </head>
 <body>
 
     <!-- Menu Tabs -->
     <div class="tab-menu">
-        <button class="tab-link active" onclick="openTab(event, 'Tab1')">▶️ Video & Timestamp Player</button>
-        <button class="tab-link" onclick="openTab(event, 'Tab2')">📝 Time Content Converter</button>
+        <button class="tab-link active" onclick="openTab(event, 'Tab1')">▶️ Video Player</button>
+        <button class="tab-link" onclick="openTab(event, 'Tab2')">📝 Time Converter</button>
+        <button class="tab-link" onclick="openTab(event, 'Tab3')">⚡ Pro Block Manager</button>
     </div>
 
     <!-- =========================================
          TAB 1: VIDEO & TIMESTAMP PLAYER 
          ========================================= -->
     <div id="Tab1" class="tab-content" style="display: block;">
-        
         <div class="top-controls">
             <input type="text" id="videoLink" placeholder="Paste YouTube link..." oninput="loadVideo()">
             <textarea id="inputText" placeholder="Paste output here..."></textarea>
-            <button onclick="processText()" style="margin-bottom:0;">Make Clickable</button>
-            <button class="edit-btn" onclick="openEditWindow()" style="margin-bottom:0;">Edit Output</button>
-            <button class="copy-btn" onclick="copyToClipboard()" style="margin-bottom:0;">Copy Output</button>
+            <button class="generic-btn" onclick="processText()" style="margin-bottom:0;">Make Clickable</button>
+            <button class="generic-btn edit-btn" onclick="openEditWindow()" style="margin-bottom:0;">Edit Output</button>
+            <button class="generic-btn copy-btn" onclick="copyToClipboard()" style="margin-bottom:0;">Copy Output</button>
         </div>
 
         <div class="main-workspace">
             <div class="text-column">
-                <div id="outputArea" class="output-box">
-                    Paste your text and click 'Make Clickable' above.
-                </div>
+                <div id="outputArea" class="output-box">Paste your text and click 'Make Clickable' above.</div>
             </div>
             <div id="videoContainer" class="video-column frozen">
                 <div id="player"></div> 
             </div>
         </div>
 
-        <!-- Edit Modal Overlay for Tab 1 -->
         <div id="editModal" class="modal-overlay">
             <div class="modal-content">
                 <h3>Edit Your Text</h3>
                 <textarea id="modalTextArea"></textarea>
                 <div>
-                    <button class="edit-btn" onclick="saveEdit()">Save & Close</button>
-                    <button onclick="closeEditWindow()" style="background-color: #dc3545;">Cancel</button>
+                    <button class="generic-btn edit-btn" onclick="saveEdit()">Save & Close</button>
+                    <button class="generic-btn" onclick="closeEditWindow()" style="background-color: #dc3545;">Cancel</button>
                 </div>
             </div>
         </div>
@@ -161,77 +259,166 @@
          TAB 2: TIME CONTENT CONVERTER 
          ========================================= -->
     <div id="Tab2" class="tab-content">
-        
         <div class="converter-main">
-            <!-- LEFT SIDE OUTPUT -->
             <div class="converter-left">
                 <div class="box">
-                    <button onclick="copyOutput()">Copy Output</button>
+                    <button class="generic-btn" onclick="copyOutput()">Copy Output</button>
                     <h3>Final Output</h3>
                     <div id="converterOutput">Output yaha show hoga...</div>
                 </div>
             </div>
-
-            <!-- RIGHT SIDE INPUT -->
             <div class="converter-right">
                 <div class="count">
                     Time Count: <b id="timeCount">0</b><br>
                     Content Group: <b id="contentCount">0</b><br>
                     Match: <b id="matchCount">0</b>
                 </div>
-
                 <div class="box">
                     <h3>Time Paste</h3>
                     <textarea id="timeBox" placeholder="12:52, 12:52, 12:52"></textarea>
                 </div>
-
                 <div class="box">
                     <h3>Content Paste</h3>
                     <textarea id="contentBox" placeholder="excel kya hai qq_qq&#10;&#10;excel kya hota hai qq_qq"></textarea>
                 </div>
-
                 <div class="box">
                     <h3>Paste Final Output To Extract Time</h3>
                     <textarea id="extractBox" placeholder="Paste output here"></textarea>
                 </div>
-
                 <div class="box">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
                         <h3 style="margin-bottom:0;">Extracted Times</h3>
-                        <button onclick="copyExtractedTime()" style="margin-bottom:0; padding: 5px 15px; font-size: 14px;">Copy Time</button>
+                        <button class="generic-btn" onclick="copyExtractedTime()" style="margin-bottom:0; padding: 5px 15px; font-size: 14px;">Copy Time</button>
                     </div>
                     <textarea id="timeResult" readonly placeholder="12:52, 12:52, 12:52"></textarea>
                 </div>
             </div>
         </div>
-
     </div>
+
+
+    <!-- =========================================
+         TAB 3: PRO BLOCK MANAGER
+         ========================================= -->
+    <div id="Tab3" class="tab-content tab3-layout">
+        <div id="blocksContainer" class="blocks-container">
+            <div style="text-align: center; margin-top: 50px; color: #aaa;"><h2>🔗 Connect main.txt to start...</h2></div>
+        </div>
+        <div class="resizer" id="dragHandle"></div>
+        <div class="side-panel" id="sidePanel">
+            <div class="panel-header">Task Controls</div>
+            <div style="font-size: 10px; color: #999; margin-bottom: 5px;">Shortcut: <b>Ctrl + U</b> Upload | <b>Ctrl + B</b> Sidebar | <b>Ctrl + G</b> Group | <b>Alt + .</b> Select | <b>Ctrl + L</b> Link Selection</div>
+            <div style="font-size: 10px; color: #17a2b8; margin-bottom: 5px; font-weight: bold;">Quick Nav: Press <b>S</b> for Search | Press <b>R</b> for Row Filter</div>
+            
+            <div class="group-manager">
+                <div style="font-size: 12px; font-weight: bold;">📁 Groups (Toggle to Filter)</div>
+                <div id="groupListContainer" class="group-list">
+                    <div style="padding:10px; color:#999; text-align:center;">Select & Ctrl+G</div>
+                </div>
+                <button class="btn" style="width: 100%; margin-top: 5px; font-size:9px; background:#17a2b8; color:white;" onclick="exportGroupsBackup()">📦 COPY GROUPS BACKUP JSON</button>
+                <textarea id="groupImportArea" style="width: 100%; height: 35px; font-size: 9px; margin-top:5px; border:1px solid #007bff; border-radius:4px;" placeholder="Paste Groups JSON here to restore..."></textarea>
+                <button class="btn" style="width: 100%; margin-top: 3px; font-size:9px; background:#007bff; color:white;" onclick="importGroupsBackup()">📥 RESTORE GROUPS DATA</button>
+                <button class="btn" style="width: 100%; margin-top: 6px; font-size:9px; background:#6c757d; color:white;" onclick="activeGroupName=null; renderBlocks(false); updateGroupUI();">Restore All Blocks (Clear Filter)</button>
+                <button class="btn" style="width: 100%; margin-top: 3px; font-size:9px; background:#28a745; color:white;" onclick="addSelectedToExistingGroup()">ADD SELECTED TO GROUP</button>
+            </div>
+
+            <label class="selection-filter-box">
+                <input type="checkbox" id="enableSelectionFilter" onchange="renderBlocks(false)">
+                <span>🌟 ENABLE (Selection Sequence)</span>
+            </label>
+
+            <label class="selection-filter-box" style="border-color: #dc3545; background: #fff5f5;">
+                <input type="checkbox" id="excludeQQ" onchange="renderBlocks(false)">
+                <span>🚫 HIDE BLOCKS WITH "qq_qq"</span>
+            </label>
+
+            <div class="link-manager">
+                <div style="font-size: 12px; font-weight: bold;">🔗 Link Editor (Edit/Delete)</div>
+                <div id="linkListContainer" class="link-list">
+                    <div style="padding:10px; color:#999; text-align:center;">No links created yet.</div>
+                </div>
+                <button class="btn btn-copy" style="width: 100%; margin-top: 10px; font-size:9px;" onclick="exportLinks()">Copy Backup JSON</button>
+                <textarea id="linkImportArea" style="width: 100%; height: 30px; font-size: 9px; margin-top:5px;" placeholder="Paste JSON here..."></textarea>
+                <button class="btn btn-up" style="width: 100%; margin-top: 5px; font-size:9px;" onclick="importLinks()">Restore Backup</button>
+            </div>
+
+            <div class="sync-container">
+                <div id="connectBox" style="cursor:pointer; color:#007bff; font-weight:700;">📁 Connect main.txt</div>
+                <button class="refresh-btn" id="refreshBtn">🔄 REFRESH FROM FILE</button>
+                <button class="btn" id="qqFilterBtn" style="width: 100%; margin-top: 5px; font-size:10px; background:#ff9800; color:white;">🧠 QQ SMART FILTER</button>
+                <div id="fileStatus" style="font-size: 10px; color: #666; margin-top: 5px;">No file linked</div>
+            </div>
+
+            <div class="search-container">
+                <div class="search-row-wrapper">
+                    <input type="text" id="searchBox" class="search-box" placeholder="🔍 Search keywords..." autocomplete="off">
+                    <button class="test-name-btn" id="testNameBtn">TEST NAME</button>
+                    <div id="suggestionsList" class="suggestions-list"></div>
+                </div>
+                
+                <input type="number" id="startRowBox" class="exclude-box" style="border-color: #0dcaf0;" placeholder="🔢 Minimum Row No. (yaha se lines show hongi)...">
+                <input type="text" id="excludeBox" class="exclude-box" placeholder="🚫 Exclude words (entire block)...">
+                <input type="text" id="rowHideBox" class="row-hide-box" placeholder="➖ Row Hide (Hide specific lines)...">
+                <input type="text" id="rowShowBox" class="row-show-box" placeholder="➕ Force Show (Word line hamesha dikhegi)...">
+                
+                <label class="nav-mode-box">
+                    <input type="checkbox" id="navModeToggle" onchange="renderBlocks(false)">
+                    <span>🚀 Navigation Mode (Enter = Scroll)</span>
+                </label>
+
+                <div class="search-modes">
+                    <label class="mode-item"><input type="checkbox" id="blockStrict"> Block Strict Mode (AND)</label>
+                    <label class="mode-item"><input type="checkbox" id="lineStrict"> Line Strict Mode (Same Line)</label>
+                    <label class="mode-item"><input type="checkbox" id="showFirstOnly"> First Line Focus</label>
+                    <label class="mode-item"><input type="checkbox" id="removeBlank"> 🧹 Remove Blank Lines</label>
+                </div>
+                
+                <div style="font-size: 11px; font-weight: bold; color: #6f42c1; margin-top: 2px;">📑 List Filter (Exact Sequence Line Match):</div>
+                <textarea id="listFilterBox" class="list-filter-area" placeholder="Paste line list here... (One exact line per row)"></textarea>
+            </div>
+
+            <div id="qqModal" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%); background:white; border:2px solid #007bff; padding:15px; border-radius:10px; z-index:99999; width:300px; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+                <h4>QQ Smart Filter</h4>
+                <textarea id="qqInput" style="width:100%; height:120px;"></textarea>
+                <button class="generic-btn" onclick="applyQQFilter()" style="margin-top:10px; width:100%; background:#28a745; padding:8px;">Apply Filter</button>
+                <button class="generic-btn" onclick="closeQQ()" style="margin-top:5px; width:100%;">Close</button>
+            </div>
+
+            <div id="matchDisplay" class="match-info">0 matches found</div>
+            <hr style="width: 100%; border: 0; border-top: 1px solid #eee;">
+            <button class="deselect-btn" id="deselectAllBtn">🔄 DESELECT ALL BLOCKS</button>
+            <button class="paste-btn" id="pasteBtn">📋 Click & Paste Content</button>
+            
+            <button class="btn" style="background:#28a745; color:white; padding:15px; margin-top:15px; border-radius:8px; width:100%; font-size:14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" id="copyFilteredBtn">📋 Copy Filtered Content</button>
+        </div>
+    </div>
+
 
     <!-- YouTube API Logic -->
     <script src="https://www.youtube.com/iframe_api"></script>
 
     <script>
         /* =========================================
-           TAB SWITCHING LOGIC
+           GLOBAL TAB LOGIC
            ========================================= */
+        let currentActiveTab = 'Tab1';
+
         function openTab(evt, tabName) {
             let i, tabcontent, tablinks;
             
-            // Hide all tabs
             tabcontent = document.getElementsByClassName("tab-content");
             for (i = 0; i < tabcontent.length; i++) {
                 tabcontent[i].style.display = "none";
             }
             
-            // Remove active class from buttons
             tablinks = document.getElementsByClassName("tab-link");
             for (i = 0; i < tablinks.length; i++) {
                 tablinks[i].className = tablinks[i].className.replace(" active", "");
             }
             
-            // Show the selected tab and make button active
-            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).style.display = tabName === 'Tab3' ? 'flex' : 'block';
             evt.currentTarget.className += " active";
+            currentActiveTab = tabName;
         }
 
         /* =========================================
@@ -240,21 +427,14 @@
         let player;
         let isApiReady = false;
 
-        function onYouTubeIframeAPIReady() {
-            isApiReady = true; 
-        }
+        function onYouTubeIframeAPIReady() { isApiReady = true; }
 
         function loadVideo() {
             let url = document.getElementById('videoLink').value;
             let videoId = extractVideoID(url);
             if (videoId) {
-                if (!player) {
-                    player = new YT.Player('player', {
-                        height: '280', width: '100%', videoId: videoId,
-                    });
-                } else {
-                    player.loadVideoById(videoId);
-                }
+                if (!player) { player = new YT.Player('player', { height: '280', width: '100%', videoId: videoId });
+                } else { player.loadVideoById(videoId); }
             }
         }
 
@@ -290,23 +470,17 @@
             document.getElementById('editModal').style.display = 'block';
         }
 
-        function closeEditWindow() {
-            document.getElementById('editModal').style.display = 'none';
-        }
+        function closeEditWindow() { document.getElementById('editModal').style.display = 'none'; }
 
         function saveEdit() {
-            let newText = document.getElementById('modalTextArea').value;
-            document.getElementById('inputText').value = newText;
-            processText();
-            closeEditWindow();
+            document.getElementById('inputText').value = document.getElementById('modalTextArea').value;
+            processText(); closeEditWindow();
         }
 
         function copyToClipboard() {
             let textToCopy = document.getElementById('inputText').value;
             if (!textToCopy) { alert("Nothing to copy!"); return; }
-            navigator.clipboard.writeText(textToCopy).then(function() {
-                alert("Copied to clipboard!");
-            });
+            navigator.clipboard.writeText(textToCopy).then(() => alert("Copied to clipboard!"));
         }
 
         /* =========================================
@@ -317,63 +491,43 @@
         let extractBox = document.getElementById("extractBox");
         let timeResult = document.getElementById("timeResult");
 
-        // Event Listeners for auto-updating
         timeBox.addEventListener("input", convert);
         contentBox.addEventListener("input", convert);
         extractBox.addEventListener("input", extractTime);
 
         function convert() {
-            // 1. TIME BOX ME NUMBERING ADD KARNA
             let rawTimes = timeBox.value.split(",").map(t=>t.trim()).filter(t=>t!="");
             let updatedTimes = rawTimes.map((t, index) => {
-                let num = index + 1;
                 let cleanTime = t.replace(/^\d+\.\s*/, '');
-                return num + "." + cleanTime;
+                return (index + 1) + "." + cleanTime;
             });
 
             let newTimeStr = updatedTimes.join(", ");
-            if (timeBox.value !== newTimeStr && timeBox.value.trim() !== "") {
-                timeBox.value = newTimeStr;
-            }
+            if (timeBox.value !== newTimeStr && timeBox.value.trim() !== "") timeBox.value = newTimeStr;
 
-            // 2. CONTENT BOX ME NUMBERING ADD KARNA
             let lines = contentBox.value.split("\n");
-            let groups = [];
-            let current = [];
-
+            let groups = [], current = [];
             lines.forEach(line=>{
                 let trimmed = line.trim();
                 if(trimmed === ""){
-                    if(current.length){
-                        groups.push(current);
-                        current=[];
-                    }
-                } else {
-                    current.push(trimmed);
-                }
+                    if(current.length){ groups.push(current); current=[]; }
+                } else { current.push(trimmed); }
             });
-
             if(current.length){ groups.push(current); }
 
             let updatedGroups = [];
             groups.forEach((group, index) => {
-                let num = index + 1;
                 let firstLine = group[0].replace(/^\d+\.\s*/, '');
-                group[0] = num + ". " + firstLine;
+                group[0] = (index + 1) + ". " + firstLine;
                 updatedGroups.push(group.join("\n"));
             });
 
             let newContentText = updatedGroups.join("\n\n");
-            if (contentBox.value !== newContentText && contentBox.value.trim() !== "") {
-                contentBox.value = newContentText;
-            }
+            if (contentBox.value !== newContentText && contentBox.value.trim() !== "") contentBox.value = newContentText;
 
-            // 3. FINAL OUTPUT GENERATE KARNA
             document.getElementById("timeCount").innerText = updatedTimes.length;
             document.getElementById("contentCount").innerText = groups.length;
-
-            let match = Math.min(updatedTimes.length, groups.length);
-            document.getElementById("matchCount").innerText = match;
+            document.getElementById("matchCount").innerText = Math.min(updatedTimes.length, groups.length);
 
             let result = "";
             groups.forEach((group, index) => {
@@ -384,35 +538,492 @@
                 }
                 result += "\n\n";
             });
-
             document.getElementById("converterOutput").innerText = result.trim();
         }
 
         function copyOutput(){
-            let text = document.getElementById("converterOutput").innerText;
-            navigator.clipboard.writeText(text);
+            navigator.clipboard.writeText(document.getElementById("converterOutput").innerText);
             alert("Output Copied");
         }
 
         function copyExtractedTime(){
             let text = document.getElementById("timeResult").value;
-            if(text.trim() === ""){
-                alert("Copy karne ke liye kuch nahi hai!");
-                return;
-            }
-            navigator.clipboard.writeText(text);
-            alert("Extracted Times Copied");
+            if(text.trim() === ""){ alert("Copy karne ke liye kuch nahi hai!"); return; }
+            navigator.clipboard.writeText(text); alert("Extracted Times Copied");
         }
 
         function extractTime(){
             let text = extractBox.value;
             let times = text.match(/\b\d{1,2}:\d{2}\b/g);
-            if(times){
-                timeResult.value = times.join(", ");
-            } else {
-                timeResult.value = "";
-            }
+            timeResult.value = times ? times.join(", ") : "";
         }
+
+        /* =========================================
+           TAB 3 JAVASCRIPT (Pro Block Manager)
+           ========================================= */
+        let blocks = []; 
+        let allKeywords = [];
+        let currentSugIndex = -1;
+        let matchPointers = [];
+        let currentMatchPointerIdx = -1;
+        let fileHandle = null;
+        let currentFilteredBlocks = [];
+        let selectionOrder = []; 
+        let wordLinks = {}; 
+        let activeLineNum = null;
+        let hoveredBlockIndex = null;
+        let blockGroups = {}; 
+        let qqRules = [];
+        let activeGroupName = null;
+        let threeEqCutoffs = [];
+
+        const searchBox = document.getElementById('searchBox');
+        const listFilterBox = document.getElementById('listFilterBox');
+
+        document.addEventListener('keydown', (e) => {
+            // Isolation Rule for Tab 3 Shortcuts
+            if (currentActiveTab !== 'Tab3') return;
+
+            const isInputActive = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+            
+            if (e.ctrlKey && e.key.toLowerCase() === 'u') {
+                e.preventDefault();
+                document.getElementById('connectBox').click();
+            }
+
+            if (!isInputActive) {
+                if (e.key.toLowerCase() === 's') { e.preventDefault(); searchBox.focus(); }
+                if (e.key.toLowerCase() === 'r') { e.preventDefault(); document.getElementById('startRowBox').focus(); }
+            }
+
+            if (e.ctrlKey && e.key.toLowerCase() === 'b') {
+                e.preventDefault(); document.getElementById('sidePanel').classList.toggle('hidden');
+            }
+
+            if (e.altKey && e.key === '.' && hoveredBlockIndex !== null && !isInputActive) {
+                e.preventDefault(); toggleSelect(hoveredBlockIndex, e.shiftKey);
+            }
+            
+            if (e.ctrlKey && e.key.toLowerCase() === 'g') {
+                e.preventDefault();
+                if (selectionOrder.length === 0) return;
+                const gName = prompt("Group ka naam rakhein:");
+                if (gName) {
+                    blockGroups[gName] = [...selectionOrder];
+                    blocks.forEach(b => b.isSelected = false);
+                    selectionOrder = []; updateGroupUI(); renderBlocks(false);
+                }
+            }
+
+            if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+                e.preventDefault();
+                const selectedText = window.getSelection().toString().trim();
+                if(!selectedText || !activeLineNum) return;
+                const target = prompt(`Link "${selectedText}" to target Row Number:`);
+                if(target && !isNaN(target)) {
+                    if(!wordLinks[activeLineNum]) wordLinks[activeLineNum] = [];
+                    wordLinks[activeLineNum].push({ word: selectedText, target: parseInt(target) });
+                    renderBlocks(false); updateLinkEditor();
+                }
+            }
+        });
+
+        document.addEventListener('paste', (e) => { 
+            if (currentActiveTab !== 'Tab3') return;
+            if (!['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) { 
+                const text = (e.clipboardData || window.clipboardData).getData('text'); 
+                if(text) parseContent(text, false); 
+            } 
+        });
+
+        function updateGroupUI() {
+            const container = document.getElementById('groupListContainer');
+            container.innerHTML = "";
+            const names = Object.keys(blockGroups);
+            if(names.length === 0) {
+                container.innerHTML = '<div style="padding:10px; color:#999; text-align:center;">Select & Ctrl+G</div>';
+                return;
+            }
+            names.forEach(name => {
+                const div = document.createElement('div');
+                div.className = `group-item ${activeGroupName === name ? 'active-group' : ''}`;
+                div.onclick = () => {
+                    activeGroupName = (activeGroupName === name) ? null : name;
+                    renderBlocks(false); updateGroupUI();
+                };
+                div.innerHTML = `<span class="group-name">${activeGroupName === name ? '👁️ ' : '📁 '} ${name} (${blockGroups[name].length})</span>
+                                 <button class="del-link" onclick="event.stopPropagation(); delete blockGroups['${name}']; if(activeGroupName==='${name}') activeGroupName=null; updateGroupUI(); renderBlocks(false);">✖</button>`;
+                container.appendChild(div);
+            });
+        }
+
+        window.addSelectedToExistingGroup = () => {
+            const names = Object.keys(blockGroups);
+            if (names.length === 0 || selectionOrder.length === 0) return;
+            const groupName = prompt("Enter group name:\n\nAvailable:\n" + names.join('\n'));
+            if (!groupName || !blockGroups[groupName]) return;
+            selectionOrder.forEach(id => blockGroups[groupName].push(id));
+            renderBlocks(false); updateGroupUI();
+        };
+
+        window.exportGroupsBackup = () => {
+            const backupData = { groups: blockGroups, currentSelection: selectionOrder };
+            navigator.clipboard.writeText(JSON.stringify(backupData));
+        };
+
+        window.importGroupsBackup = () => {
+            try {
+                const value = document.getElementById('groupImportArea').value.trim();
+                const parsed = JSON.parse(value);
+                if (parsed && parsed.groups) {
+                    blockGroups = parsed.groups; selectionOrder = parsed.currentSelection || [];
+                    blocks.forEach(b => b.isSelected = selectionOrder.includes(b.originalIndex));
+                    activeGroupName = null; renderBlocks(false); updateGroupUI();
+                    document.getElementById('groupImportArea').value = "";
+                }
+            } catch(e) {}
+        };
+
+        searchBox.addEventListener('keydown', (e) => {
+            if (currentActiveTab !== 'Tab3') return;
+            const navMode = document.getElementById('navModeToggle').checked;
+            if (navMode && e.key === 'Enter') {
+                e.preventDefault();
+                if (matchPointers.length === 0) return;
+                if (e.shiftKey) { currentMatchPointerIdx = (currentMatchPointerIdx <= 0) ? matchPointers.length - 1 : currentMatchPointerIdx - 1;
+                } else { currentMatchPointerIdx = (currentMatchPointerIdx >= matchPointers.length - 1) ? 0 : currentMatchPointerIdx + 1; }
+                updateMatchUI(true);
+            }
+        });
+
+        const resizer = document.getElementById('dragHandle');
+        const sidePanel = document.getElementById('sidePanel');
+        let isResizing = false;
+        resizer.addEventListener('mousedown', (e) => { isResizing = true; resizer.classList.add('resizing'); document.body.style.cursor = 'col-resize'; });
+        document.addEventListener('mousemove', (e) => { if (!isResizing) return; const newWidth = window.innerWidth - e.clientX; if (newWidth >= 280 && newWidth <= 600) sidePanel.style.width = `${newWidth}px`; });
+        document.addEventListener('mouseup', () => { isResizing = false; resizer.classList.remove('resizing'); document.body.style.cursor = 'default'; });
+
+        const excludeBox = document.getElementById('excludeBox');
+        const rowHideBox = document.getElementById('rowHideBox');
+        const rowShowBox = document.getElementById('rowShowBox');
+        const startRowBox = document.getElementById('startRowBox');
+        const suggestionsList = document.getElementById('suggestionsList');
+        const blocksContainer = document.getElementById('blocksContainer');
+        const connectBox = document.getElementById('connectBox');
+        const refreshBtn = document.getElementById('refreshBtn');
+        
+        document.getElementById("qqFilterBtn").onclick = () => document.getElementById("qqModal").style.display = "block";
+        
+        const showFirstOnly = document.getElementById('showFirstOnly');
+        const removeBlank = document.getElementById('removeBlank');
+        const enableSelectionFilter = document.getElementById('enableSelectionFilter');
+        
+        connectBox.onclick = async () => {
+            try { [fileHandle] = await window.showOpenFilePicker(); document.getElementById('fileStatus').innerText = "Linked: " + fileHandle.name; connectBox.style.display = "none"; refreshBtn.style.display = "block"; await loadLatestContent(); } catch (err) {}
+        };
+        async function loadLatestContent() { if (!fileHandle) return; const file = await fileHandle.getFile(); const text = await file.text(); parseContent(text, true); }
+        refreshBtn.onclick = loadLatestContent;
+
+        document.getElementById('pasteBtn').onclick = async () => {
+            try { const text = await navigator.clipboard.readText(); if(text) parseContent(text, false); } catch(err) {}
+        };
+
+        function parseContent(text, isRefreshing = false) {
+            const fileLines = text.split(/\r?\n/);
+            const preservedSelectionOrder = [...selectionOrder];
+            blocks = []; let currentBlockLines = []; let blockStartLine = 1;
+            let consecutiveSeparators = 0; threeEqCutoffs = []; 
+            
+            fileLines.forEach((line, index) => {
+                const isSeparator = line.trim().match(/^={5,}$/);
+                if (isSeparator) {
+                    consecutiveSeparators++;
+                    if (consecutiveSeparators === 3) threeEqCutoffs.push(index + 1); 
+                    if (currentBlockLines.length > 0) blocks.push({ content: currentBlockLines.join('\n'), isCompleted: false, isSelected: false, startLine: blockStartLine, originalIndex: blocks.length });
+                    currentBlockLines = []; blockStartLine = index + 2;
+                } else { consecutiveSeparators = 0; currentBlockLines.push(line); }
+            });
+            if (currentBlockLines.length > 0) blocks.push({ content: currentBlockLines.join('\n'), isCompleted: false, isSelected: false, startLine: blockStartLine, originalIndex: blocks.length });
+            allKeywords = Array.from(new Set(text.toLowerCase().split(/[^a-z0-9_]/).filter(w => w.length >= 1)));
+            
+            if (isRefreshing) {
+                selectionOrder = preservedSelectionOrder.filter(idx => idx < blocks.length);
+                blocks.forEach(b => b.isSelected = selectionOrder.includes(b.originalIndex));
+            } else { selectionOrder = []; }
+            renderBlocks(false);
+        }
+
+        function renderBlocks(shouldScroll = false) {
+            const exactQuery = searchBox.value.toLowerCase();
+            const keywords = exactQuery.trim().split(/\s+/).filter(k => k.length > 0);
+            const excludeWords = excludeBox.value.toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+            const rowHideWords = rowHideBox.value.toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+            const forceShowWords = rowShowBox.value.toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+            const startRowLimit = parseInt(startRowBox.value.trim(), 10);
+            const filterSelected = enableSelectionFilter.checked;
+            const hideQQBlocks = document.getElementById('excludeQQ').checked; 
+            const listFilterLines = listFilterBox.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            const listFilterLowerLines = listFilterLines.map(l => l.toLowerCase());
+            
+            blocksContainer.innerHTML = '';
+            currentFilteredBlocks = [];
+
+            let itemsToProcess = [];
+            if (listFilterLines.length > 0) {
+                listFilterLines.forEach((targetLine, seqKey) => {
+                    const targetLower = targetLine.toLowerCase();
+                    blocks.forEach(b => {
+                        const bLinesLower = b.content.split('\n').map(l => l.trim().toLowerCase());
+                        if (bLinesLower.includes(targetLower)) itemsToProcess.push({ ...b, selectionOccurrenceKey: seqKey, listFilterForced: true });
+                    });
+                });
+            } else if (activeGroupName) {
+                itemsToProcess = blockGroups[activeGroupName].map((idx, sequenceKey) => {
+                    const found = blocks.find(b => b.originalIndex === idx);
+                    return found ? { ...found, selectionOccurrenceKey: sequenceKey } : null;
+                }).filter(b => b);
+            } else if (filterSelected) {
+                itemsToProcess = selectionOrder.map((idx, sequenceKey) => {
+                    const found = blocks.find(b => b.originalIndex === idx);
+                    return found ? { ...found, selectionOccurrenceKey: sequenceKey } : null;
+                }).filter(b => b);
+            } else {
+                itemsToProcess = blocks.map(b => ({ ...b, selectionOccurrenceKey: null }));
+            }
+
+            let scoredItems = [];
+            let activeCutoff = Infinity;
+            if (!isNaN(startRowLimit)) {
+                const validCutoffs = threeEqCutoffs.filter(line => line >= startRowLimit);
+                if (validCutoffs.length > 0) activeCutoff = validCutoffs[0];
+            }
+
+            itemsToProcess.forEach((block) => {
+                if (block.startLine > activeCutoff) return;
+                const blockText = block.content.toLowerCase();
+                if (hideQQBlocks && blockText.includes('qq_qq')) return;
+                if (excludeWords.length > 0 && excludeWords.some(ew => blockText.includes(ew))) return;
+
+                let lines = block.content.split('\n');
+                let displayLines = lines.map((text, i) => ({ text, num: block.startLine + i })).filter(l => {
+                    if (removeBlank.checked && l.text.trim() === "") return false;
+                    if (rowHideWords.length > 0 && rowHideWords.some(rw => l.text.toLowerCase().includes(rw))) return false;
+                    if (!isNaN(startRowLimit) && l.num < startRowLimit) return false;
+                    return true;
+                });
+                if (displayLines.length === 0) return;
+                scoredItems.push({ block: block, displayLines: displayLines });
+            });
+
+            if (listFilterLines.length === 0 && !activeGroupName && !filterSelected) {
+                if (keywords.length > 0) {
+                    scoredItems = scoredItems.filter(item => keywords.every(kw => item.block.content.toLowerCase().includes(kw)));
+                    scoredItems.sort((a, b) => {
+                        const aContent = a.block.content.toLowerCase(), bContent = b.block.content.toLowerCase();
+                        const aExact = aContent.includes(exactQuery) ? 1 : 0, bExact = bContent.includes(exactQuery) ? 1 : 0;
+                        if (aExact !== bExact) return bExact - aExact;
+                        const aSameLine = a.displayLines.some(l => keywords.every(kw => l.text.toLowerCase().includes(kw))) ? 1 : 0;
+                        const bSameLine = b.displayLines.some(l => keywords.every(kw => l.text.toLowerCase().includes(kw))) ? 1 : 0;
+                        if (aSameLine !== bSameLine) return bSameLine - aSameLine;
+                        return a.block.originalIndex - b.block.originalIndex; 
+                    });
+                }
+            }
+
+            scoredItems.forEach(({ block, displayLines }) => {
+                const realIdx = block.originalIndex;
+                currentFilteredBlocks.push({ ...block, content: displayLines.map(l => l.text).join('\n') });
+
+                const card = document.createElement('div');
+                card.onmouseenter = () => { hoveredBlockIndex = realIdx; };
+                card.onmouseleave = () => { hoveredBlockIndex = null; };
+                card.className = `task-block ${block.isCompleted ? 'completed' : ''} ${block.isSelected ? 'is-selected' : ''} ${showFirstOnly.checked ? 'minimized' : ''}`;
+                
+                let orderNum = block.selectionOccurrenceKey !== null ? (block.selectionOccurrenceKey + 1) : (selectionOrder.indexOf(realIdx) + 1);
+
+                const rowFragment = document.createDocumentFragment();
+                displayLines.forEach((l, lIdx) => {
+                    const isForceLine = forceShowWords.length > 0 && forceShowWords.some(fw => l.text.toLowerCase().includes(fw));
+                    if (showFirstOnly.checked && lIdx > 0 && !isForceLine) return;
+
+                    const lineRowDiv = document.createElement('div');
+                    lineRowDiv.className = `line-row ${activeLineNum === l.num ? 'active-focus' : ''}`;
+                    lineRowDiv.id = `row-${l.num}`;
+                    lineRowDiv.onclick = (e) => setActiveLine(l.num, lineRowDiv);
+
+                    const numDiv = document.createElement('div'); numDiv.className = 'line-numbers'; numDiv.innerHTML = `<div>${l.num}</div>`; lineRowDiv.appendChild(numDiv);
+                    const contentDiv = document.createElement('div'); contentDiv.className = 'block-content';
+                    const cleanLineLower = l.text.trim().toLowerCase();
+                    
+                    if (listFilterLowerLines.includes(cleanLineLower)) contentDiv.classList.add('list-hl-match');
+
+                    if (keywords.length > 0) {
+                        let textSegments = [l.text];
+                        keywords.forEach(kw => {
+                            let tempSegments = [];
+                            const regex = new RegExp(`(${escapeRegExp(kw)})`, 'gi');
+                            textSegments.forEach(seg => {
+                                if (typeof seg === 'string') {
+                                    const parts = seg.split(regex);
+                                    parts.forEach(part => {
+                                        if (part.toLowerCase() === kw) {
+                                            const hlSpan = document.createElement('span'); hlSpan.className = 'hl-match'; hlSpan.textContent = part; tempSegments.push(hlSpan);
+                                        } else if (part !== '') { tempSegments.push(part); }
+                                    });
+                                } else { tempSegments.push(seg); }
+                            });
+                            textSegments = tempSegments;
+                        });
+                        textSegments.forEach(seg => { if (typeof seg === 'string') { contentDiv.appendChild(document.createTextNode(seg)); } else { contentDiv.appendChild(seg); } });
+                    } else { contentDiv.textContent = l.text; }
+
+                    if (wordLinks[l.num]) {
+                        wordLinks[l.num].forEach(link => {
+                            if (l.text.toLowerCase().includes(link.word.toLowerCase())) {
+                                const iconBtn = document.createElement('button'); iconBtn.className = 'jump-icon'; iconBtn.textContent = `🚀${link.target}`;
+                                iconBtn.onclick = (e) => smartJump(link.target, e); contentDiv.appendChild(iconBtn);
+                            }
+                        });
+                    }
+
+                    lineRowDiv.appendChild(contentDiv); rowFragment.appendChild(lineRowDiv);
+                });
+
+                const blockWrapper = document.createElement('div'); blockWrapper.className = 'block-wrapper';
+                blockWrapper.style.flexDirection = 'column'; blockWrapper.style.gap = '0'; blockWrapper.appendChild(rowFragment);
+                card.appendChild(blockWrapper);
+
+                const badgeDiv = document.createElement('div'); badgeDiv.className = 'selection-badge'; badgeDiv.style.display = orderNum > 0 ? 'block' : 'none'; badgeDiv.textContent = orderNum; card.appendChild(badgeDiv);
+
+                const btnGroup = document.createElement('div'); btnGroup.className = 'btn-group';
+                btnGroup.innerHTML = `
+                    ${activeGroupName ? `<button class="btn" style="background:#dc3545;color:white;" onclick="removeFromGroupAtIndex(${block.selectionOccurrenceKey})">REMOVE</button>` : ''}
+                    <button class="btn btn-select" onclick="toggleSelect(${realIdx}, false)">${block.isSelected ? 'ADD COPY' : 'SELECT'}</button>
+                    <button class="btn btn-deselect" onclick="toggleSelect(${realIdx}, true)">DESELECT</button>
+                    <button class="btn btn-copy" onclick="copyBlock(${realIdx}, this)">Copy</button>
+                    <button class="btn btn-up" onclick="moveToTop(${realIdx})">UP</button>
+                    <button class="btn btn-down" onclick="moveToBottom(${realIdx})">DOWN</button>
+                    <button class="btn btn-complete" onclick="markComplete(${realIdx})">${block.isCompleted ? 'UNDONE' : 'DONE'}</button>
+                `;
+                card.appendChild(btnGroup); blocksContainer.appendChild(card);
+            });
+            buildPointers(shouldScroll);
+        }
+
+        window.smartJump = (target, e) => {
+            if(e) e.stopPropagation();
+            let targetEl = document.getElementById(`row-${target}`);
+            if (!targetEl) { renderBlocks(false); targetEl = document.getElementById(`row-${target}`); }
+            if (targetEl) { targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); targetEl.classList.add('jump-flash'); setTimeout(() => targetEl.classList.remove('jump-flash'), 1500); }
+        };
+
+        window.setActiveLine = (num, el) => { activeLineNum = num; document.querySelectorAll('.line-row').forEach(r => r.classList.remove('active-focus')); el.classList.add('active-focus'); };
+        window.exportLinks = () => navigator.clipboard.writeText(JSON.stringify(wordLinks));
+        window.importLinks = () => { try { const val = document.getElementById('linkImportArea').value; if(!val) return; wordLinks = JSON.parse(val); renderBlocks(false); updateLinkEditor(); } catch(e) {} };
+
+        function updateLinkEditor() {
+            const container = document.getElementById('linkListContainer'); container.innerHTML = ""; let hasLinks = false;
+            for (let row in wordLinks) {
+                wordLinks[row].forEach((link, idx) => {
+                    hasLinks = true; const div = document.createElement('div'); div.className = "link-item";
+                    div.innerHTML = `<span><b>R${row}:</b> "${link.word}" → ${link.target}</span><span class="del-link" onclick="deleteLink(${row}, ${idx})">✖</span>`; container.appendChild(div);
+                });
+            }
+            if(!hasLinks) container.innerHTML = '<div style="padding:10px; color:#999; text-align:center;">No links.</div>';
+        }
+
+        window.deleteLink = (row, idx) => { wordLinks[row].splice(idx, 1); if(wordLinks[row].length === 0) delete wordLinks[row]; renderBlocks(false); updateLinkEditor(); };
+        window.closeQQ = () => document.getElementById("qqModal").style.display = "none";
+        window.applyQQFilter = () => { closeQQ(); renderBlocks(false); };
+        
+        document.getElementById('deselectAllBtn').onclick = () => { blocks.forEach(b => b.isSelected = false); selectionOrder = []; renderBlocks(false); };
+
+        window.toggleSelect = (realIdx, forceRemove = false) => {
+            const block = blocks.find(b => b.originalIndex === realIdx); if(!block) return;
+            if (forceRemove) {
+                const lastIdx = selectionOrder.lastIndexOf(realIdx); if (lastIdx !== -1) selectionOrder.splice(lastIdx, 1);
+                block.isSelected = selectionOrder.includes(realIdx); renderBlocks(false); playBlockEffect(realIdx, 'remove'); return;
+            }
+            block.isSelected = true; selectionOrder.push(realIdx); renderBlocks(false); playBlockEffect(realIdx, 'add');
+        };
+
+        window.moveToTop = (realIdx) => { const idx = blocks.findIndex(b => b.originalIndex === realIdx); if(idx === -1) return; const item = blocks.splice(idx, 1)[0]; blocks.unshift(item); renderBlocks(false); };
+        window.moveToBottom = (realIdx) => { const idx = blocks.findIndex(b => b.originalIndex === realIdx); if(idx === -1) return; const item = blocks.splice(idx, 1)[0]; blocks.push(item); renderBlocks(false); };
+        window.removeFromGroupAtIndex = (seqIndex) => { if (!activeGroupName || seqIndex === null) return; blockGroups[activeGroupName].splice(seqIndex, 1); renderBlocks(false); updateGroupUI(); };
+        window.markComplete = (realIdx) => { const block = blocks.find(b => b.originalIndex === realIdx); if(block) block.isCompleted = !block.isCompleted; renderBlocks(false); };
+        
+        window.copyBlock = (realIdx, btn) => { 
+            const block = blocks.find(b => b.originalIndex === realIdx);
+            if(block) navigator.clipboard.writeText(block.content).then(() => { btn.innerText = "COPIED!"; setTimeout(() => btn.innerText = "COPY", 1000); }); 
+        };
+
+        searchBox.addEventListener('input', () => {
+            renderBlocks(false); const words = searchBox.value.toLowerCase().split(/\s+/); const lastWord = words[words.length - 1]; suggestionsList.innerHTML = '';
+            if (lastWord.length >= 1) {
+                const matches = allKeywords.filter(k => k.startsWith(lastWord)).slice(0, 6);
+                if (matches.length > 0) {
+                    matches.forEach((m) => {
+                        const div = document.createElement('div'); div.className = 'suggestion-item'; div.textContent = m;
+                        div.onclick = () => { words[words.length - 1] = m; searchBox.value = words.join(' ') + ' '; suggestionsList.style.display = 'none'; renderBlocks(true); };
+                        suggestionsList.appendChild(div);
+                    });
+                    suggestionsList.style.display = 'block';
+                }
+            } else suggestionsList.style.display = 'none';
+        });
+
+        listFilterBox.addEventListener('input', () => renderBlocks(false));
+
+        function buildPointers(shouldScroll) {
+            const navMode = document.getElementById('navModeToggle')?.checked; const keywords = searchBox.value.toLowerCase().split(/\s+/).filter(k => k.length > 0); matchPointers = [];
+            if (navMode && keywords.length > 0) { document.querySelectorAll('.line-row').forEach(row => { if (keywords.every(k => row.innerText.toLowerCase().includes(k))) matchPointers.push(row); });
+            } else { matchPointers = Array.from(document.querySelectorAll('.hl-match')); }
+            currentMatchPointerIdx = matchPointers.length > 0 ? 0 : -1; updateMatchUI(shouldScroll);
+        }
+
+        function updateMatchUI(shouldScroll) {
+            document.querySelectorAll('.hl-match').forEach(el => el.classList.remove('hl-active'));
+            if (currentMatchPointerIdx !== -1 && matchPointers[currentMatchPointerIdx]) {
+                matchPointers[currentMatchPointerIdx].classList.add('hl-active');
+                if (shouldScroll) matchPointers[currentMatchPointerIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('matchDisplay').innerText = `Match ${currentMatchPointerIdx+1} / ${matchPointers.length}`;
+            } else { document.getElementById('matchDisplay').innerText = `0 matches found`; }
+        }
+
+        startRowBox.oninput = () => renderBlocks(false); excludeBox.oninput = () => renderBlocks(false);
+        rowHideBox.oninput = () => renderBlocks(false); rowShowBox.oninput = () => renderBlocks(false);
+        document.getElementById('showFirstOnly').onchange = () => renderBlocks(false);
+        document.getElementById('removeBlank').onchange = () => renderBlocks(false);
+
+        document.getElementById('copyFilteredBtn').onclick = () => {
+            if(currentFilteredBlocks.length === 0) return;
+            const blocksContentString = currentFilteredBlocks.map(b => b.content).join(`\n\n====================================\n\n`);
+            navigator.clipboard.writeText(blocksContentString).then(() => {
+                const btn = document.getElementById('copyFilteredBtn'); btn.innerText = "✨ COPIED TO CLIPBOARD! ✅"; btn.style.background = "#007bff";
+                setTimeout(() => { btn.innerText = "📋 Copy Filtered Content"; btn.style.background = "#28a745"; }, 2000);
+            });
+        };
+
+        document.getElementById('testNameBtn').onclick = () => {
+            const testWin = window.open("", "_blank");
+            const dataStr = JSON.stringify(currentFilteredBlocks).replace(/<\/script>/g, '<\\/script>');
+            const forceWordsArr = rowShowBox.value.toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+            testWin.document.write(`<html><head><title>Test Practice Mode</title><style>body { background: #ffffff; color: #333; font-family: 'Inter', sans-serif; padding: 40px; }.block { background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 2px solid #eee; cursor: pointer; position: relative; transition: 0.2s; }.block.active { border-color: #007bff; box-shadow: 0 4px 15px rgba(0,123,255,0.1); }.line { display: none; font-family: 'Fira Code', monospace; padding: 4px 0; border-bottom: 1px solid #f9f9f9; font-size: 14px; white-space: pre-wrap;}.line.show { display: block; animation: fadeIn 0.1s; }.line.force { display: block !important; color: #28a745; font-weight: bold; border-left: 3px solid #28a745; padding-left: 10px; }.meta { color: #888; font-size: 11px; margin-bottom: 10px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;}.counter { color: #007bff; }.reset-btn { background: #dc3545; color: white; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; }@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }</style></head><body><div id="root"></div><script>const data = ${dataStr}; const forceWords = ${JSON.stringify(forceWordsArr)}; let activeIdx = 0; let revealed = data.map(() => 1); function escapeHTML(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); } window.resetBlock = (e, i) => { e.stopPropagation(); revealed[i] = 1; draw(); }; window.setActive = (i) => { activeIdx = i; draw(); }; function draw() { const root = document.getElementById('root'); root.innerHTML = data.map((b, i) => { const lines = b.content.split('\\n'); const linesLeft = lines.length - revealed[i]; return \`<div id="b-\${i}" class="block \${i === activeIdx ? 'active' : ''}" onclick="window.setActive(\${i})"><div class="meta"><span>BLOCK \${i+1} | Start Row \${b.startLine}</span><div style="display:flex; align-items:center; gap:10px;"><span class="counter">\${linesLeft > 0 ? linesLeft + " lines left" : "COMPLETED ✅"}</span><button class="reset-btn" onclick="window.resetBlock(event, \${i})">RESET</button></div></div>\${lines.map((text, li) => { const isForce = forceWords.some(fw => text.toLowerCase().includes(fw)); const cleanText = escapeHTML(text); return \`<div class="line \${isForce ? 'force' : ''} \${li < revealed[i] ? 'show' : ''}">\${cleanText || '&nbsp;'}</div>\`; }).join('')}</div>\`; }).join(''); } window.onkeydown = (e) => { if (e.key === 'Enter') { const total = data[activeIdx].content.split('\\n').length; if (revealed[activeIdx] < total) { revealed[activeIdx]++; draw(); } } if (e.key === 'Tab') { e.preventDefault(); activeIdx = (activeIdx + (e.shiftKey ? -1 : 1) + data.length) % data.length; draw(); document.getElementById('b-' + activeIdx)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }; draw(); <\\/script></body></html>`);
+            testWin.document.close();
+        };
+
+        function playBlockEffect(realIdx, type = 'add') {
+            setTimeout(() => {
+                document.querySelectorAll('.task-block').forEach(card => {
+                    const btn = card.querySelector('.btn-select');
+                    if (btn && (btn.getAttribute('onclick') || '').includes(realIdx)) {
+                        card.classList.add(type === 'add' ? 'select-effect' : 'remove-effect');
+                        setTimeout(() => card.classList.remove(type === 'add' ? 'select-effect' : 'remove-effect'), 450);
+                    }
+                });
+            }, 30);
+        }
+        function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     </script>
 </body>
 </html>
