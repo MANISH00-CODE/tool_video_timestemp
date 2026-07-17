@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-in-One Video & Time Converter Tool</title>
+    <style>
+        /* =========================================
+           GLOBAL & TABS CSS
+           ========================================= */
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f2f2f2; 
+            padding: 20px; 
+            margin: 0;
+        }
+
+        /* Menu Tab Styles */
+        .tab-menu {
+            overflow: hidden;
+            background-color: #333;
+            border-radius: 8px 8px 0 0;
+        }
+        .tab-menu button {
+            background-color: inherit;
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 15px 25px;
+            transition: 0.3s;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .tab-menu button:hover {
+            background-color: #555;
+        }
+        .tab-menu button.active {
+            background-color: #007bff;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Shared Button Styles */
+        button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        button:hover { background-color: #0056b3; }
+
+        /* =========================================
+           TAB 1 CSS (Video & Timestamp Player)
+           ========================================= */
+        .top-controls {
+            display: flex; gap: 10px; align-items: center; background: white; 
+            padding: 15px; border-radius: 8px; border: 1px solid #ddd;
+            margin-bottom: 20px; flex-wrap: wrap; 
+        }
+        .top-controls input[type="text"] { flex: 1; padding: 8px; min-width: 250px; }
+        .top-controls textarea { flex: 2; height: 35px; padding: 8px; resize: none; }
+        
+        .edit-btn { background-color: #28a745; }
+        .edit-btn:hover { background-color: #218838; }
+        .copy-btn { background-color: #6c757d; }
+        .copy-btn:hover { background-color: #5a6268; }
+
+        .main-workspace { display: flex; gap: 20px; align-items: flex-start; }
+        .text-column { flex: 6; }
+        .output-box { 
+            border: 1px solid #ccc; padding: 20px; background: #fff;
+            white-space: pre-wrap; min-height: 600px; font-size: 16px;
+            line-height: 1.6; border-radius: 8px; box-shadow: 0px 2px 5px rgba(0,0,0,0.05);
+        }
+        .video-column { 
+            flex: 4; background: black; border-radius: 8px; overflow: hidden;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.2); 
+        }
+        .frozen { position: sticky; top: 20px; z-index: 1000; }
+        
+        .timestamp-link { color: #0066cc; cursor: pointer; text-decoration: underline; font-weight: bold; }
+        .timestamp-link:hover { color: #003366; background-color: #e6f2ff; }
+
+        .modal-overlay { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); }
+        .modal-content { background-color: white; margin: 5% auto; padding: 20px; width: 70%; height: 70%; border-radius: 8px; display: flex; flex-direction: column; }
+        .modal-content textarea { flex-grow: 1; margin: 10px 0; padding: 10px; font-size: 16px; }
+
+        /* =========================================
+           TAB 2 CSS (Time Content Converter)
+           ========================================= */
+        .converter-main { display: flex; gap: 20px; }
+        .converter-left { width: 60%; }
+        .converter-right { width: 40%; }
+        .box { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 15px; }
+        
+        .box textarea { width: 100%; height: 180px; padding: 10px; font-size: 15px; box-sizing: border-box; resize: none; }
+        #converterOutput { min-height: 550px; white-space: pre-line; line-height: 1.6; font-size: 16px; }
+        
+        .count { background: #e7f3ff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #b3d7ff;}
+        h3 { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Menu Tabs -->
+    <div class="tab-menu">
+        <button class="tab-link active" onclick="openTab(event, 'Tab1')">▶️ Video & Timestamp Player</button>
+        <button class="tab-link" onclick="openTab(event, 'Tab2')">📝 Time Content Converter</button>
+    </div>
+
+    <!-- =========================================
+         TAB 1: VIDEO & TIMESTAMP PLAYER 
+         ========================================= -->
+    <div id="Tab1" class="tab-content" style="display: block;">
+        
+        <div class="top-controls">
+            <input type="text" id="videoLink" placeholder="Paste YouTube link..." oninput="loadVideo()">
+            <textarea id="inputText" placeholder="Paste output here..."></textarea>
+            <button onclick="processText()" style="margin-bottom:0;">Make Clickable</button>
+            <button class="edit-btn" onclick="openEditWindow()" style="margin-bottom:0;">Edit Output</button>
+            <button class="copy-btn" onclick="copyToClipboard()" style="margin-bottom:0;">Copy Output</button>
+        </div>
+
+        <div class="main-workspace">
+            <div class="text-column">
+                <div id="outputArea" class="output-box">
+                    Paste your text and click 'Make Clickable' above.
+                </div>
+            </div>
+            <div id="videoContainer" class="video-column frozen">
+                <div id="player"></div> 
+            </div>
+        </div>
+
+        <!-- Edit Modal Overlay for Tab 1 -->
+        <div id="editModal" class="modal-overlay">
+            <div class="modal-content">
+                <h3>Edit Your Text</h3>
+                <textarea id="modalTextArea"></textarea>
+                <div>
+                    <button class="edit-btn" onclick="saveEdit()">Save & Close</button>
+                    <button onclick="closeEditWindow()" style="background-color: #dc3545;">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =========================================
+         TAB 2: TIME CONTENT CONVERTER 
+         ========================================= -->
+    <div id="Tab2" class="tab-content">
+        
+        <div class="converter-main">
+            <!-- LEFT SIDE OUTPUT -->
+            <div class="converter-left">
+                <div class="box">
+                    <button onclick="copyOutput()">Copy Output</button>
+                    <h3>Final Output</h3>
+                    <div id="converterOutput">Output yaha show hoga...</div>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE INPUT -->
+            <div class="converter-right">
+                <div class="count">
+                    Time Count: <b id="timeCount">0</b><br>
+                    Content Group: <b id="contentCount">0</b><br>
+                    Match: <b id="matchCount">0</b>
+                </div>
+
+                <div class="box">
+                    <h3>Time Paste</h3>
+                    <textarea id="timeBox" placeholder="12:52, 12:52, 12:52"></textarea>
+                </div>
+
+                <div class="box">
+                    <h3>Content Paste</h3>
+                    <textarea id="contentBox" placeholder="excel kya hai qq_qq&#10;&#10;excel kya hota hai qq_qq"></textarea>
+                </div>
+
+                <div class="box">
+                    <h3>Paste Final Output To Extract Time</h3>
+                    <textarea id="extractBox" placeholder="Paste output here"></textarea>
+                </div>
+
+                <div class="box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+                        <h3 style="margin-bottom:0;">Extracted Times</h3>
+                        <button onclick="copyExtractedTime()" style="margin-bottom:0; padding: 5px 15px; font-size: 14px;">Copy Time</button>
+                    </div>
+                    <textarea id="timeResult" readonly placeholder="12:52, 12:52, 12:52"></textarea>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- YouTube API Logic -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        /* =========================================
+           TAB SWITCHING LOGIC
+           ========================================= */
+        function openTab(evt, tabName) {
+            let i, tabcontent, tablinks;
+            
+            // Hide all tabs
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            
+            // Remove active class from buttons
+            tablinks = document.getElementsByClassName("tab-link");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            
+            // Show the selected tab and make button active
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        /* =========================================
+           TAB 1 JAVASCRIPT (Video Controller)
+           ========================================= */
+        let player;
+        let isApiReady = false;
+
+        function onYouTubeIframeAPIReady() {
+            isApiReady = true; 
+        }
+
+        function loadVideo() {
+            let url = document.getElementById('videoLink').value;
+            let videoId = extractVideoID(url);
+            if (videoId) {
+                if (!player) {
+                    player = new YT.Player('player', {
+                        height: '280', width: '100%', videoId: videoId,
+                    });
+                } else {
+                    player.loadVideoById(videoId);
+                }
+            }
+        }
+
+        function extractVideoID(url) {
+            let regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            let match = url.match(regExp);
+            if (match && match[2].length === 11) return match[2];
+            return null;
+        }
+
+        function processText() {
+            let rawText = document.getElementById('inputText').value;
+            let timeRegex = /\b(\d{2}:\d{2})\b/g;
+            let processedHTML = rawText.replace(timeRegex, function(match) {
+                return `<span class="timestamp-link" onclick="seekVideo('${match}')">${match}</span>`;
+            });
+            document.getElementById('outputArea').innerHTML = processedHTML;
+        }
+
+        function seekVideo(timeString) {
+            let timeParts = timeString.split(':'); 
+            let minutes = parseInt(timeParts[0], 10);
+            let seconds = parseInt(timeParts[1], 10);
+            let totalSeconds = (minutes * 60) + seconds;
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(totalSeconds, true);
+                player.playVideo();
+            }
+        }
+
+        function openEditWindow() {
+            document.getElementById('modalTextArea').value = document.getElementById('inputText').value;
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeEditWindow() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function saveEdit() {
+            let newText = document.getElementById('modalTextArea').value;
+            document.getElementById('inputText').value = newText;
+            processText();
+            closeEditWindow();
+        }
+
+        function copyToClipboard() {
+            let textToCopy = document.getElementById('inputText').value;
+            if (!textToCopy) { alert("Nothing to copy!"); return; }
+            navigator.clipboard.writeText(textToCopy).then(function() {
+                alert("Copied to clipboard!");
+            });
+        }
+
+        /* =========================================
+           TAB 2 JAVASCRIPT (Converter Tool)
+           ========================================= */
+        let timeBox = document.getElementById("timeBox");
+        let contentBox = document.getElementById("contentBox");
+        let extractBox = document.getElementById("extractBox");
+        let timeResult = document.getElementById("timeResult");
+
+        // Event Listeners for auto-updating
+        timeBox.addEventListener("input", convert);
+        contentBox.addEventListener("input", convert);
+        extractBox.addEventListener("input", extractTime);
+
+        function convert() {
+            // 1. TIME BOX ME NUMBERING ADD KARNA
+            let rawTimes = timeBox.value.split(",").map(t=>t.trim()).filter(t=>t!="");
+            let updatedTimes = rawTimes.map((t, index) => {
+                let num = index + 1;
+                let cleanTime = t.replace(/^\d+\.\s*/, '');
+                return num + "." + cleanTime;
+            });
+
+            let newTimeStr = updatedTimes.join(", ");
+            if (timeBox.value !== newTimeStr && timeBox.value.trim() !== "") {
+                timeBox.value = newTimeStr;
+            }
+
+            // 2. CONTENT BOX ME NUMBERING ADD KARNA
+            let lines = contentBox.value.split("\n");
+            let groups = [];
+            let current = [];
+
+            lines.forEach(line=>{
+                let trimmed = line.trim();
+                if(trimmed === ""){
+                    if(current.length){
+                        groups.push(current);
+                        current=[];
+                    }
+                } else {
+                    current.push(trimmed);
+                }
+            });
+
+            if(current.length){ groups.push(current); }
+
+            let updatedGroups = [];
+            groups.forEach((group, index) => {
+                let num = index + 1;
+                let firstLine = group[0].replace(/^\d+\.\s*/, '');
+                group[0] = num + ". " + firstLine;
+                updatedGroups.push(group.join("\n"));
+            });
+
+            let newContentText = updatedGroups.join("\n\n");
+            if (contentBox.value !== newContentText && contentBox.value.trim() !== "") {
+                contentBox.value = newContentText;
+            }
+
+            // 3. FINAL OUTPUT GENERATE KARNA
+            document.getElementById("timeCount").innerText = updatedTimes.length;
+            document.getElementById("contentCount").innerText = groups.length;
+
+            let match = Math.min(updatedTimes.length, groups.length);
+            document.getElementById("matchCount").innerText = match;
+
+            let result = "";
+            groups.forEach((group, index) => {
+                result += group.join("\n");
+                if(updatedTimes[index]){
+                    let pureTime = updatedTimes[index].replace(/^\d+\.\s*/, '');
+                    result += "\n" + pureTime;
+                }
+                result += "\n\n";
+            });
+
+            document.getElementById("converterOutput").innerText = result.trim();
+        }
+
+        function copyOutput(){
+            let text = document.getElementById("converterOutput").innerText;
+            navigator.clipboard.writeText(text);
+            alert("Output Copied");
+        }
+
+        function copyExtractedTime(){
+            let text = document.getElementById("timeResult").value;
+            if(text.trim() === ""){
+                alert("Copy karne ke liye kuch nahi hai!");
+                return;
+            }
+            navigator.clipboard.writeText(text);
+            alert("Extracted Times Copied");
+        }
+
+        function extractTime(){
+            let text = extractBox.value;
+            let times = text.match(/\b\d{1,2}:\d{2}\b/g);
+            if(times){
+                timeResult.value = times.join(", ");
+            } else {
+                timeResult.value = "";
+            }
+        }
+    </script>
+</body>
+</html>
